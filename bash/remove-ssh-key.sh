@@ -196,7 +196,9 @@ AUTH_KEYS="${auth_keys_expr}"
 BACKUP="\${AUTH_KEYS}.bak.\$(date +%s)"
 TMP="\$(mktemp)"
 
-if [ ! -f "\${AUTH_KEYS}" ]; then
+# Existence check uses read_cmd too: another user's home is often not
+# readable by the login user, so a plain test would wrongly report "not found".
+if ! ${read_cmd} test -f "\${AUTH_KEYS}"; then
     echo "authorized_keys not found at \${AUTH_KEYS} — nothing to do."
     rm -f "\${TMP}"
     exit 0
